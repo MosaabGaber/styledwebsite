@@ -200,7 +200,12 @@ export default function ProductPage() {
             className="lg:w-1/2 flex flex-col justify-center"
           >
             <h1 className="font-display font-black text-4xl text-gray-900 mb-2">{product.name}</h1>
-            <p className="text-2xl font-medium text-gray-900 mb-6">{product.price.toLocaleString()} EGP</p>
+            <p className="text-2xl font-medium text-gray-900 mb-6">
+              {product.originalPrice && (
+                <span className="text-gray-400 line-through mr-3">{product.originalPrice.toLocaleString()}</span>
+              )}
+              {product.price.toLocaleString()} EGP
+            </p>
             
             <p className="text-gray-600 mb-8 leading-relaxed whitespace-pre-line">
               {product.description}

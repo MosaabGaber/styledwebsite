@@ -54,7 +54,12 @@ export default function ProductCard({ product, isSoldOut }: ProductCardProps) {
             {product.colors.length === 1 ? "1 Color" : `${product.colors.length} Colors`}
           </p>
         </div>
-        <p className="font-medium text-gray-900">{product.price.toLocaleString()} EGP</p>
+        <p className="font-medium text-gray-900 text-right whitespace-nowrap">
+          {product.originalPrice && (
+            <span className="text-gray-400 line-through mr-2">{product.originalPrice.toLocaleString()}</span>
+          )}
+          {product.price.toLocaleString()} EGP
+        </p>
       </div>
     </Link>
   );

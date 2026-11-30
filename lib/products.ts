@@ -3,6 +3,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  originalPrice?: number;
   images: string[];
   colors: { name: string; hex: string }[];
   sizes: number[];
@@ -14,6 +15,48 @@ export interface Product {
 }
 
 export const products: Product[] = [
+  {
+    id: "adidas-campus-00s-mule-pink",
+    name: "Adidas Campus 00s Mule - Pink",
+    description: "The Campus 00s in an easy slip-on mule style. Clean, retro look in a soft pink.",
+    price: 3200,
+    originalPrice: 3800,
+    images: ["/adidas-mule-pink1.webp", "/adidas-mule-pink2.webp", "/adidas-mule-pink3.webp", "/adidas-mule-pink4.webp"],
+    colors: [{ name: "Clear Pink", hex: "#F4C2D7" }],
+    sizes: [37, 38, 39, 40, 41],
+    category: "shoes",
+    gender: "women",
+    isBestseller: true,
+    soldOut: false,
+  },
+  {
+    id: "ugg-classic-ultra-mini-platform-chestnut",
+    name: "UGG Classic Ultra Mini Platform Boot - Chestnut",
+    description: "Platform boot with a plush lining and a chunky sole, in classic chestnut.",
+    price: 4200,
+    originalPrice: 5000,
+    images: ["/ugg-ultra-mini1.webp", "/ugg-ultra-mini2.webp", "/ugg-ultra-mini3.webp", "/ugg-ultra-mini4.webp"],
+    colors: [{ name: "Chestnut", hex: "#954535" }],
+    sizes: [37, 38, 39, 40, 41],
+    category: "shoes",
+    gender: "women",
+    isBestseller: true,
+    soldOut: false,
+  },
+  {
+    id: "ugg-womens-classic-mini-ii",
+    name: "UGG Women's Classic Mini II",
+    description: "The classic mini boot with a soft, warm lining and an easy pull-on fit.",
+    price: 4200,
+    originalPrice: 5000,
+    images: ["/ugg-mini2-1.webp", "/ugg-mini2-2.webp", "/ugg-mini2-3.webp", "/ugg-mini2-4.webp", "/ugg-mini2-5.webp"],
+    colors: [{ name: "Chestnut", hex: "#954535" }],
+    sizes: [37, 38, 39, 40, 41],
+    category: "shoes",
+    gender: "women",
+    isBestseller: true,
+    soldOut: false,
+  },
   {
     id: "boston-birkenstock-clogs-taupe",
     name: "Boston Birkenstock Clogs - Taupe",
