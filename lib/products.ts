@@ -324,6 +324,7 @@ export const products: Product[] = [
 • Ceramic material, compact size
 • Available in black and soft pink`,
     price: 1300,
+    originalPrice: 1700,
     images: [
       "/pink.jpg",
       "/pink2.webp",
@@ -351,6 +352,7 @@ export const products: Product[] = [
 • Ceramic material, compact size
 • Available in black and soft pink`,
     price: 1300,
+    originalPrice: 1700,
     images: [
       "/black.jpg",
       "/hair.jpg",
