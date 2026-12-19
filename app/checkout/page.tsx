@@ -40,13 +40,13 @@ function CheckoutForm() {
     if (typeof window !== "undefined") {
       window.ttq?.track("InitiateCheckout", {
         content_type: "product",
-        content_id: product.id,
+        content_id: product.tiktokId ?? product.id,
         content_name: product.name,
         value: Number(product.price),
         currency: "EGP",
         contents: [
           {
-            content_id: product.id,
+            content_id: product.tiktokId ?? product.id,
             content_name: product.name,
             content_type: "product",
             quantity: 1,
@@ -98,17 +98,17 @@ function CheckoutForm() {
 
       const data = await response.json();
       if (response.ok && data.success) {
-        const productId = product.id;
+        const tiktokId = product.tiktokId ?? product.id;
         const productName = product.name;
         const price = Number(orderTotal);
 
         window.ttq?.track("Purchase", {
           content_type: "product",
-          content_id: productId,
+          content_id: tiktokId,
           content_name: productName,
           contents: [
             {
-              content_id: productId,
+              content_id: tiktokId,
               content_name: productName,
               content_type: "product",
               quantity: 1,

@@ -35,13 +35,13 @@ export default function ProductPage() {
     if (typeof window !== "undefined") {
       window.ttq?.track("ViewContent", {
         content_type: "product",
-        content_id: product.id,
+        content_id: product.tiktokId ?? product.id,
         content_name: product.name,
         value: Number(product.price),
         currency: "EGP",
         contents: [
           {
-            content_id: product.id,
+            content_id: product.tiktokId ?? product.id,
             content_name: product.name,
             content_type: "product",
             quantity: 1,
@@ -147,13 +147,13 @@ export default function ProductPage() {
     if (typeof window !== "undefined") {
       window.ttq?.track("AddToCart", {
         content_type: "product",
-        content_id: product.id,
+        content_id: product.tiktokId ?? product.id,
         content_name: product.name,
         value: Number(product.price),
         currency: "EGP",
         contents: [
           {
-            content_id: product.id,
+            content_id: product.tiktokId ?? product.id,
             content_name: product.name,
             content_type: "product",
             quantity: 1,

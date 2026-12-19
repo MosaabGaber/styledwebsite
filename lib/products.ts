@@ -8,6 +8,8 @@ export interface Product {
   colors: { name: string; hex: string }[];
   /** Products sharing a colorGroup are the same item in different colors, each with its own page. */
   colorGroup?: string;
+  /** Catalog SKU sent as content_id in TikTok pixel events. Defaults to id. */
+  tiktokId?: string;
   sizes: number[];
   category: "shoes" | "accessories";
   gender?: "men" | "women";
@@ -17,6 +19,51 @@ export interface Product {
 }
 
 export const products: Product[] = [
+  {
+    id: "adidas-samba-og-mule-fur-beige-brown",
+    tiktokId: "bbs1",
+    name: "Adidas Samba OG Mule Fur - Beige x Brown",
+    description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in beige with brown details.",
+    price: 1500,
+    originalPrice: 1800,
+    images: ["/bxb1.jpg", "/bxb2.jpg", "/bxb3.jpg", "/bxb4.jpg", "/bxb5.jpg"],
+    colors: [{ name: "Beige/Brown", hex: "#D9C3A5" }],
+    sizes: [36, 37, 38, 39, 40, 41],
+    category: "shoes",
+    gender: "women",
+    isBestseller: true,
+    soldOut: false,
+  },
+  {
+    id: "adidas-samba-og-mule-fur-brown-suede",
+    tiktokId: "brs1",
+    name: "Adidas Samba OG Mule Fur - Brown Suede",
+    description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in brown suede.",
+    price: 1500,
+    originalPrice: 1800,
+    images: ["/br1.jpg", "/br2.jpg", "/br3.jpg", "/br4.jpg"],
+    colors: [{ name: "Brown Suede", hex: "#3E2723" }],
+    sizes: [36, 37, 38, 39, 40, 41],
+    category: "shoes",
+    gender: "women",
+    isBestseller: true,
+    soldOut: false,
+  },
+  {
+    id: "adidas-samba-og-mule-fur-pink",
+    tiktokId: "ps1",
+    name: "Adidas Samba OG Mule Fur - Pink",
+    description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in pink.",
+    price: 1500,
+    originalPrice: 1800,
+    images: ["/pink1.jpg", "/pink2.jpg", "/pinkk3.jpg", "/pink4.jpg", "/pink5.jpg"],
+    colors: [{ name: "Pink", hex: "#F0C9CB" }],
+    sizes: [36, 37, 38, 39, 40, 41],
+    category: "shoes",
+    gender: "women",
+    isBestseller: true,
+    soldOut: false,
+  },
   {
     id: "adidas-samba-og-mule-fur-green",
     name: "Adidas Samba OG Mule Fur - Green",
