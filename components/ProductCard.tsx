@@ -47,7 +47,8 @@ export default function ProductCard({ product, isSoldOut }: ProductCardProps) {
         </div>
       </div>
       
-      <div className="flex justify-between items-start">
+      {/* Discounted prices are too wide to sit beside the name on mobile, so stack them */}
+      <div className={`flex justify-between items-start ${product.originalPrice ? "flex-col gap-1 md:flex-row md:gap-2" : ""}`}>
         <div>
           <h3 className="font-bold text-gray-900 text-lg mb-1">{product.name}</h3>
           <p className="text-gray-500 text-sm">
