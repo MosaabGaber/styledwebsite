@@ -11,6 +11,9 @@ import ReturnsModal from "@/components/ReturnsModal";
 import { getSupabaseClient, supabase } from "@/lib/supabaseClient";
 import { SHIPPING_FEE } from "@/lib/config";
 
+// Swatches too light for a white check mark
+const LIGHT_SWATCHES = ["#ffffff", "#f0fdf4", "#f4c2cb"];
+
 export default function ProductPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -117,6 +120,12 @@ export default function ProductPage() {
     isProductSoldOut ||
     (!isAccessory && (selectedSize === null || isSelectedSizeOutOfStock));
 
+  // Same item in other colors, each on its own product page
+  const colorVariants = product.colorGroup
+    ? products.filter((p) => p.colorGroup === product.colorGroup)
+    : [];
+  const hasColorVariants = colorVariants.length > 1;
+
   const handleColorChange = (color: { name: string; hex: string }, index: number) => {
     setSelectedColor(color);
     if (product.images.length > index) {
@@ -207,35 +216,70 @@ export default function ProductPage() {
               {product.price.toLocaleString()} EGP
             </p>
             
+            {/* Color variants: each swatch links to that color's page */}
+            {hasColorVariants && (
+              <div className="mb-8">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="font-bold text-gray-900">Color</h3>
+                  <span className="text-sm text-gray-500">{product.colors[0].name}</span>
+                </div>
+                <div className="flex gap-4">
+                  {colorVariants.map((variant) => {
+                    const color = variant.colors[0];
+                    const isCurrent = variant.id === product.id;
+
+                    return (
+                      <Link
+                        key={variant.id}
+                        href={`/product/${variant.id}`}
+                        aria-label={color.name}
+                        aria-current={isCurrent ? "page" : undefined}
+                        className={`relative w-12 h-12 rounded-full border-2 transition-all flex items-center justify-center ${
+                          isCurrent ? 'border-brand-green scale-110' : 'border-gray-200 hover:border-gray-400'
+                        }`}
+                        style={{ backgroundColor: color.hex }}
+                      >
+                        {isCurrent && (
+                          <Check className={`w-5 h-5 ${LIGHT_SWATCHES.includes(color.hex.toLowerCase()) ? 'text-gray-900' : 'text-white'}`} />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <p className="text-gray-600 mb-8 leading-relaxed whitespace-pre-line">
               {product.description}
             </p>
 
             {/* Colors */}
-            <div className="mb-8">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-gray-900">Color</h3>
-                <span className="text-sm text-gray-500">{selectedColor?.name}</span>
+            {!hasColorVariants && (
+              <div className="mb-8">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="font-bold text-gray-900">Color</h3>
+                  <span className="text-sm text-gray-500">{selectedColor?.name}</span>
+                </div>
+                <div className="flex gap-4">
+                  {product.colors.map((color, index) => (
+                    <button
+                      key={color.name}
+                      disabled={isProductSoldOut}
+                      onClick={() => handleColorChange(color, index)}
+                      className={`relative w-12 h-12 rounded-full border-2 transition-all flex items-center justify-center ${
+                        selectedColor?.name === color.name ? 'border-brand-green scale-110' : 'border-gray-200'
+                      } ${isProductSoldOut ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      style={{ backgroundColor: color.hex }}
+                      aria-label={`Select ${color.name}`}
+                    >
+                      {selectedColor?.name === color.name && (
+                        <Check className={`w-5 h-5 ${LIGHT_SWATCHES.includes(color.hex.toLowerCase()) ? 'text-gray-900' : 'text-white'}`} />
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="flex gap-4">
-                {product.colors.map((color, index) => (
-                  <button
-                    key={color.name}
-                    disabled={isProductSoldOut}
-                    onClick={() => handleColorChange(color, index)}
-                    className={`relative w-12 h-12 rounded-full border-2 transition-all flex items-center justify-center ${
-                      selectedColor?.name === color.name ? 'border-brand-green scale-110' : 'border-gray-200'
-                    } ${isProductSoldOut ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    style={{ backgroundColor: color.hex }}
-                    aria-label={`Select ${color.name}`}
-                  >
-                    {selectedColor?.name === color.name && (
-                      <Check className={`w-5 h-5 ${color.hex === '#FFFFFF' || color.hex.toLowerCase() === '#f0fdf4' ? 'text-gray-900' : 'text-white'}`} />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
+            )}
 
             {/* Sizes / One size fits all */}
             {isAccessory ? (

@@ -6,6 +6,8 @@ export interface Product {
   originalPrice?: number;
   images: string[];
   colors: { name: string; hex: string }[];
+  /** Products sharing a colorGroup are the same item in different colors, each with its own page. */
+  colorGroup?: string;
   sizes: number[];
   category: "shoes" | "accessories";
   gender?: "men" | "women";
@@ -309,6 +311,58 @@ export const products: Product[] = [
     gender: "women",
     isBestseller: true,
     soldOut: true,
+  },
+  {
+    id: "mini-hair-straightener-pink",
+    name: "Mini Hair Straightener - Pink",
+    description: `A mini cordless straightening brush that fits in your bag. Smooth and style your hair anywhere: at work, while traveling, or for a quick touch-up.
+
+• Cordless and rechargeable - Charges with a Type-C cable from a wall adapter, laptop or power bank
+• 3 heat settings - Low, medium and high, so you can match your hair type
+• Double heat-resistant bristles - Inner and outer bristles help protect your scalp and hair while styling
+• Snap-on protective cover - Keeps the brush clean and safe to throw in your bag
+• Ceramic material, compact size
+• Available in black and soft pink`,
+    price: 1300,
+    images: [
+      "/pink.jpg",
+      "/pink2.webp",
+      "/pink3.jpg",
+      "/hair.jpg",
+      "/hair2.webp",
+    ],
+    colors: [
+      { name: "Pink", hex: "#F4C2CB" }
+    ],
+    colorGroup: "mini-hair-straightener",
+    sizes: [],
+    category: "accessories",
+    isBestseller: false,
+  },
+  {
+    id: "mini-hair-straightener-black",
+    name: "Mini Hair Straightener - Black",
+    description: `A mini cordless straightening brush that fits in your bag. Smooth and style your hair anywhere: at work, while traveling, or for a quick touch-up.
+
+• Cordless and rechargeable - Charges with a Type-C cable from a wall adapter, laptop or power bank
+• 3 heat settings - Low, medium and high, so you can match your hair type
+• Double heat-resistant bristles - Inner and outer bristles help protect your scalp and hair while styling
+• Snap-on protective cover - Keeps the brush clean and safe to throw in your bag
+• Ceramic material, compact size
+• Available in black and soft pink`,
+    price: 1300,
+    images: [
+      "/black.jpg",
+      "/hair.jpg",
+      "/hair2.webp",
+    ],
+    colors: [
+      { name: "Black", hex: "#000000" }
+    ],
+    colorGroup: "mini-hair-straightener",
+    sizes: [],
+    category: "accessories",
+    isBestseller: false,
   },
   {
     id: "whoop-already-late-black",
