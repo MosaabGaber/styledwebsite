@@ -20,6 +20,16 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill in the values. In production, set them in Vercel under **Settings → Environment Variables**, then redeploy.
+
+## Packing dashboard
+
+`/admin/packing` is a private page for packing orders. It needs `ADMIN_PASSWORD` (mark it as Sensitive in Vercel, and use a long one). Sessions last 7 days; changing the password signs everyone out.
+
+It reads and updates the `orders` table, using its `packed` (boolean) and `packed_at` (timestamptz) columns.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
