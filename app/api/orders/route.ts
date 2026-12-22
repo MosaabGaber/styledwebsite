@@ -52,6 +52,33 @@ export async function POST(request: NextRequest) {
     const shippingFee = SHIPPING_FEE;
     const totalPrice = itemPrice + shippingFee;
 
+    // Stock check before creating any shipment: reject a size whose inventory row is at 0.
+    // Sizes without an inventory row are not tracked and stay orderable.
+    const stockProductId = bodyProductId || matchedProduct?.id;
+    const stockSize = isAccessory ? 0 : Number(orderSize);
+    if (stockProductId && Number.isInteger(stockSize)) {
+      const { data: stockRow, error: stockError } = await supabase
+        .from("inventory")
+        .select("stock")
+        .eq("product_id", stockProductId)
+        .eq("size", stockSize)
+        .maybeSingle();
+
+      if (stockError) {
+        console.error("Stock check failed, continuing with order:", stockError);
+      } else if (stockRow && stockRow.stock <= 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: isAccessory
+              ? "Sorry, this item just sold out."
+              : `Sorry, size ${orderSize} just sold out. Please pick another size.`,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     let bostaTrackingNumber: string | null = null;
 
     // 1. If payment method is COD, push order to Bosta

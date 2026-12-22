@@ -101,12 +101,21 @@ export default function ProductPage() {
     notFound();
   }
 
+  // Products flagged sizesFromInventory list every size that has an inventory row
+  // (sold-out ones included, shown struck through); otherwise the hardcoded list.
+  const inventorySizes = Object.keys(stockMap)
+    .map(Number)
+    .filter((size) => size > 0)
+    .sort((a, b) => a - b);
+  const sizes =
+    product.sizesFromInventory && inventorySizes.length > 0 ? inventorySizes : product.sizes;
+
   // Stock check: accessories track stock under size 0
   const isAllSizesOutOfStock = isAccessory
     ? hasFetchedStock && stockMap[0] !== undefined && stockMap[0] <= 0
     : hasFetchedStock &&
-      product.sizes.length > 0 &&
-      product.sizes.every((size) => stockMap[size] !== undefined && stockMap[size] <= 0);
+      sizes.length > 0 &&
+      sizes.every((size) => stockMap[size] !== undefined && stockMap[size] <= 0);
 
   const isProductSoldOut = Boolean(product.soldOut) || isAllSizesOutOfStock;
 
@@ -298,7 +307,7 @@ export default function ProductPage() {
                   <Link href="#" className="text-sm text-brand-green hover:underline">Size Guide</Link>
                 </div>
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
-                  {product.sizes.map((size) => {
+                  {sizes.map((size) => {
                     const isSizeOutOfStock = isProductSoldOut || (stockMap[size] !== undefined && stockMap[size] <= 0);
                     const isSelected = selectedSize === size;
 

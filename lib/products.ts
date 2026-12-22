@@ -11,6 +11,11 @@ export interface Product {
   /** Catalog SKU sent as content_id in TikTok pixel events. Defaults to id. */
   tiktokId?: string;
   sizes: number[];
+  /**
+   * Build the size list from this product's inventory rows instead of `sizes`.
+   * `sizes` stays as the fallback when there are no rows (or Supabase is unreachable).
+   */
+  sizesFromInventory?: boolean;
   category: "shoes" | "accessories";
   gender?: "men" | "women";
   isNewArrival?: boolean;
@@ -28,7 +33,8 @@ export const products: Product[] = [
     originalPrice: 1800,
     images: ["/bxb1.jpg", "/bxb2.jpg", "/bxb3.jpg", "/bxb4.jpg", "/bxb5.jpg"],
     colors: [{ name: "Beige/Brown", hex: "#D9C3A5" }],
-    sizes: [36, 37, 38, 39, 40, 41],
+    sizes: [36, 37, 38, 39, 40, 41, 42],
+    sizesFromInventory: true,
     category: "shoes",
     gender: "women",
     isBestseller: true,
@@ -43,7 +49,8 @@ export const products: Product[] = [
     originalPrice: 1800,
     images: ["/br1.jpg", "/br2.jpg", "/br3.jpg", "/br4.jpg"],
     colors: [{ name: "Brown Suede", hex: "#3E2723" }],
-    sizes: [36, 37, 38, 39, 40, 41],
+    sizes: [36, 37, 38, 39, 40, 41, 42],
+    sizesFromInventory: true,
     category: "shoes",
     gender: "women",
     isBestseller: true,
@@ -58,7 +65,8 @@ export const products: Product[] = [
     originalPrice: 1800,
     images: ["/pink1.jpg", "/pink2.jpg", "/pinkk3.jpg", "/pink4.jpg", "/pink5.jpg"],
     colors: [{ name: "Pink", hex: "#F0C9CB" }],
-    sizes: [36, 37, 38, 39, 40, 41],
+    sizes: [36, 37, 38, 39, 40, 41, 42],
+    sizesFromInventory: true,
     category: "shoes",
     gender: "women",
     isBestseller: true,
@@ -72,7 +80,8 @@ export const products: Product[] = [
     originalPrice: 1800,
     images: ["/gsamba1.jpg", "/gsamba2.jpg", "/gsamba3.jpg", "/gsamba4.jpg", "/gsamba5.jpg", "/gsamba6.jpg"],
     colors: [{ name: "Green", hex: "#1F5C3A" }],
-    sizes: [36, 37, 38, 39, 40, 41],
+    sizes: [36, 37, 38, 39, 40, 41, 42],
+    sizesFromInventory: true,
     category: "shoes",
     gender: "women",
     isBestseller: true,
@@ -86,7 +95,8 @@ export const products: Product[] = [
     originalPrice: 1800,
     images: ["/bsamba1.jpg", "/bsamba2.jpg", "/bsamba3.jpg", "/bsamba4.jpg"],
     colors: [{ name: "Burgundy", hex: "#6D1A2B" }],
-    sizes: [36, 37, 38, 39, 40, 41],
+    sizes: [36, 37, 38, 39, 40, 41, 42],
+    sizesFromInventory: true,
     category: "shoes",
     gender: "women",
     isBestseller: true,
@@ -100,7 +110,8 @@ export const products: Product[] = [
     originalPrice: 1800,
     images: ["/wsamba1.jpg", "/wsamba2.jpg", "/wsamba3.jpg", "/wsamba4.jpg", "/wsamba5.jpg"],
     colors: [{ name: "White/Black", hex: "#FFFFFF" }],
-    sizes: [36, 37, 38, 39, 40, 41],
+    sizes: [36, 37, 38, 39, 40, 41, 42],
+    sizesFromInventory: true,
     category: "shoes",
     gender: "women",
     isBestseller: true,
