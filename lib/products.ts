@@ -26,7 +26,7 @@ export interface Product {
 export const products: Product[] = [
   {
     id: "adidas-samba-og-mule-fur-beige-brown",
-    tiktokId: "bbs1",
+    tiktokId: "Beige x Brown",
     name: "Adidas Samba OG Mule Fur - Beige x Brown",
     description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in beige with brown details.",
     price: 1500,
@@ -42,7 +42,7 @@ export const products: Product[] = [
   },
   {
     id: "adidas-samba-og-mule-fur-brown-suede",
-    tiktokId: "brs1",
+    tiktokId: "Brown Suede",
     name: "Adidas Samba OG Mule Fur - Brown Suede",
     description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in brown suede.",
     price: 1500,
@@ -58,7 +58,7 @@ export const products: Product[] = [
   },
   {
     id: "adidas-samba-og-mule-fur-pink",
-    tiktokId: "ps1",
+    tiktokId: "OG Mule Fur - Pink",
     name: "Adidas Samba OG Mule Fur - Pink",
     description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in pink.",
     price: 1500,
@@ -74,6 +74,7 @@ export const products: Product[] = [
   },
   {
     id: "adidas-samba-og-mule-fur-green",
+    tiktokId: "gs1",
     name: "Adidas Samba OG Mule Fur - Green",
     description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in green.",
     price: 1500,
@@ -89,6 +90,7 @@ export const products: Product[] = [
   },
   {
     id: "adidas-samba-og-mule-fur-burgundy",
+    tiktokId: "bs1",
     name: "Adidas Samba OG Mule Fur - Burgundy",
     description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in rich burgundy.",
     price: 1500,
@@ -104,6 +106,7 @@ export const products: Product[] = [
   },
   {
     id: "adidas-samba-og-mule-fur-white-black",
+    tiktokId: "ws1",
     name: "Adidas Samba OG Mule Fur - White Black",
     description: "The Samba OG in an easy slip-on mule style with a cozy fur lining. Classic terrace look in white with black stripes.",
     price: 1500,
