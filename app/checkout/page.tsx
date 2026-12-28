@@ -7,6 +7,7 @@ import Image from "next/image";
 import { CheckCircle2, ChevronLeft, CreditCard, RefreshCw, Wallet } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import InstaPayDetails from "@/components/InstaPayDetails";
 import ReturnsModal from "@/components/ReturnsModal";
 import { SHIPPING_FEE } from "@/lib/config";
 import { trackInitiateCheckout, trackPurchase } from "@/lib/meta";
@@ -58,6 +59,12 @@ function CheckoutForm() {
     }
     trackInitiateCheckout(product);
   }, [product]);
+
+  // The success page is much shorter than the form, so phones would otherwise land on the footer
+  // and miss the InstaPay handle and total.
+  useEffect(() => {
+    if (isSuccess && paymentMethod === "INSTAPAY") window.scrollTo(0, 0);
+  }, [isSuccess, paymentMethod]);
 
   if (!product) {
     return (
@@ -121,7 +128,7 @@ function CheckoutForm() {
           currency: "EGP",
         });
         // The API returns no order id; the Bosta tracking number is unique per order and saved with it.
-        // InstaPay orders have none, so they are sent without an eventID.
+        // If the Bosta call failed there is none, and the event is sent without an eventID.
         trackPurchase(product, {
           shippingFee: SHIPPING_FEE,
           eventID: data.bostaTrackingNumber ? String(data.bostaTrackingNumber) : undefined,
@@ -154,6 +161,11 @@ function CheckoutForm() {
           Thank you, {formData.name}! Your order for {product.name} has been received. 
           {paymentMethod === "COD" ? " You will pay on delivery." : " We are verifying your InstaPay transfer."}
         </p>
+        {paymentMethod === "INSTAPAY" && (
+          <div className="mb-8">
+            <InstaPayDetails total={product.price + SHIPPING_FEE} />
+          </div>
+        )}
         <Link href="/" className="inline-block bg-brand-green text-white px-8 py-4 rounded-full font-bold hover:bg-brand-green-hover transition-colors">
           Continue Shopping
         </Link>
@@ -247,9 +259,9 @@ function CheckoutForm() {
                     className="overflow-hidden"
                   >
                     <div className="bg-gray-50 p-6 rounded-xl border border-gray-100 space-y-4">
+                      <InstaPayDetails total={product.price + SHIPPING_FEE} />
                       <p className="text-sm text-gray-600">
-                        Please transfer the total amount to our InstaPay handle: <br/>
-                        <strong className="text-brand-green text-lg">styled_store@instapay</strong>
+                        Transfer the total to this InstaPay handle, then tap Confirm Order. We&apos;ll confirm your payment by phone or WhatsApp before shipping.
                       </p>
                       <div>
                         <label htmlFor="instapayRef" className="block text-sm font-medium text-gray-700 mb-1">Transaction Reference / Sender Name</label>

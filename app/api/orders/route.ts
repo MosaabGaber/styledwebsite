@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { products } from "@/lib/products";
-import { SHIPPING_FEE } from "@/lib/config";
+import { INSTAPAY_HANDLE, SHIPPING_FEE } from "@/lib/config";
 
 // Initialize Supabase client with no-cache fetch
 const supabaseUrl = process.env.SUPABASE_URL || "";
@@ -81,8 +81,8 @@ export async function POST(request: NextRequest) {
 
     let bostaTrackingNumber: string | null = null;
 
-    // 1. If payment method is COD, push order to Bosta
-    if (paymentMethod === "COD") {
+    // 1. Push order to Bosta. InstaPay orders are paid by transfer, so the courier collects nothing.
+    if (paymentMethod === "COD" || paymentMethod === "INSTAPAY") {
       const bostaApiKey = process.env.BOSTA_API_KEY;
       if (!bostaApiKey) {
         console.error("Bosta API Key is missing in environment variables.");
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
 
         const bostaPayload = {
           type: 10, // Delivery
-          cod: totalPrice,
+          cod: paymentMethod === "COD" ? totalPrice : 0,
           receiver: {
             firstName,
             lastName,
@@ -218,6 +218,18 @@ export async function POST(request: NextRequest) {
             <p style="background-color: #fef3c7; border: 1px solid #fde68a; color: #92400e; padding: 12px; border-radius: 6px; font-weight: bold; margin-top: 0; margin-bottom: 20px;">
               Shipment created in Bosta with city set to Cairo. Customer typed: ${city}. Update the city in Bosta if it’s not Cairo.
             </p>
+            ${
+              paymentMethod === "INSTAPAY"
+                ? `
+            <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 12px; border-radius: 6px; margin-bottom: 20px;">
+              <strong style="font-size: 16px;">Payment method: InstaPay</strong><br/>
+              Handle: <strong>${INSTAPAY_HANDLE}</strong><br/>
+              Total to receive: <strong>${totalPrice.toLocaleString()} EGP</strong><br/>
+              Check that the transfer arrived before shipping. The courier collects 0 EGP.
+            </div>
+            `
+                : ""
+            }
             <h2 style="color: #059669; border-bottom: 2px solid #f3f4f6; padding-bottom: 10px; margin-top: 0;">New Order Confirmed</h2>
             <p style="color: #6b7280; font-size: 14px;"><strong>Order Timestamp:</strong> ${new Date().toLocaleString()}</p>
             
@@ -308,7 +320,7 @@ export async function POST(request: NextRequest) {
         } else if (paymentMethod === "INSTAPAY") {
           paymentNote = `
             <p style="background-color: #fffbeb; border: 1px solid #fef3c7; padding: 12px; border-radius: 6px; color: #b45309;">
-              <strong>Important Payment Step:</strong> Please complete your InstaPay transfer of <strong>${totalPrice.toLocaleString()} EGP</strong> to our handle <strong>styled_store@instapay</strong> to confirm and process your order.
+              <strong>Important Payment Step:</strong> Please complete your InstaPay transfer of <strong>${totalPrice.toLocaleString()} EGP</strong> to our handle <strong>${INSTAPAY_HANDLE}</strong> to confirm and process your order.
             </p>
           `;
         }
