@@ -28,6 +28,10 @@ Copy `.env.example` to `.env.local` and fill in the values. In production, set t
 
 `NEXT_PUBLIC_META_PIXEL_ID` is the Meta (Facebook/Instagram) Pixel ID (not a secret). The pixel is off when it is unset. It is built into the site, so redeploy after changing it. Event helpers live in `lib/meta.ts`.
 
+## Product feed
+
+`/feed.xml` (Google Merchant RSS 2.0) and `/feed.csv` are public feeds for the Meta and TikTok catalogs. They list every product whose id starts with `adidas-samba-og-mule-fur`, with live stock, cached for 10 minutes. The code is in `lib/feed.ts`.
+
 ## Packing dashboard
 
 `/admin/packing` is a private page for packing orders. It needs `ADMIN_PASSWORD` (mark it as Sensitive in Vercel, and use a long one). Sessions last 7 days; changing the password signs everyone out.
