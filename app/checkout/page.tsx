@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import ReturnsModal from "@/components/ReturnsModal";
 import { SHIPPING_FEE } from "@/lib/config";
+import { trackInitiateCheckout, trackPurchase } from "@/lib/meta";
 
 function CheckoutForm() {
   const searchParams = useSearchParams();
@@ -55,6 +56,7 @@ function CheckoutForm() {
         ],
       });
     }
+    trackInitiateCheckout(product);
   }, [product]);
 
   if (!product) {
@@ -117,6 +119,12 @@ function CheckoutForm() {
           ],
           value: price,
           currency: "EGP",
+        });
+        // The API returns no order id; the Bosta tracking number is unique per order and saved with it.
+        // InstaPay orders have none, so they are sent without an eventID.
+        trackPurchase(product, {
+          shippingFee: SHIPPING_FEE,
+          eventID: data.bostaTrackingNumber ? String(data.bostaTrackingNumber) : undefined,
         });
 
         setIsSuccess(true);

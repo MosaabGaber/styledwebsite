@@ -10,6 +10,7 @@ import ProductGallery from "@/components/ProductGallery";
 import ReturnsModal from "@/components/ReturnsModal";
 import { getSupabaseClient, supabase } from "@/lib/supabaseClient";
 import { SHIPPING_FEE } from "@/lib/config";
+import { trackAddToCart, trackViewContent } from "@/lib/meta";
 
 // Swatches too light for a white check mark
 const LIGHT_SWATCHES = ["#ffffff", "#f0fdf4", "#f4c2cb"];
@@ -50,6 +51,7 @@ export default function ProductPage() {
         ],
       });
     }
+    trackViewContent(product);
   }, [product]);
 
   useEffect(() => {
@@ -171,6 +173,10 @@ export default function ProductPage() {
         ],
       });
     }
+    trackAddToCart(product, {
+      size: isAccessory ? "One size" : selectedSize?.toString(),
+      color: selectedColor?.name,
+    });
     
     const checkoutParams = new URLSearchParams({
       productId: product.id,

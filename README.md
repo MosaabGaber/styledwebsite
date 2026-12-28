@@ -24,6 +24,10 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 Copy `.env.example` to `.env.local` and fill in the values. In production, set them in Vercel under **Settings → Environment Variables**, then redeploy.
 
+### Meta Pixel
+
+`NEXT_PUBLIC_META_PIXEL_ID` is the Meta (Facebook/Instagram) Pixel ID (not a secret). The pixel is off when it is unset. It is built into the site, so redeploy after changing it. Event helpers live in `lib/meta.ts`.
+
 ## Packing dashboard
 
 `/admin/packing` is a private page for packing orders. It needs `ADMIN_PASSWORD` (mark it as Sensitive in Vercel, and use a long one). Sessions last 7 days; changing the password signs everyone out.

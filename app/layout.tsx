@@ -5,6 +5,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import HideOnAdmin from "@/components/HideOnAdmin";
+import { META_PIXEL_ID } from "@/lib/meta";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,6 +39,34 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col font-sans">
         <HideOnAdmin>
+          {/* Must stay above {children}: effects run in tree order, so fbq exists before pages fire events. */}
+          {META_PIXEL_ID && (
+            <>
+              <Script
+                id="meta-pixel"
+                strategy="afterInteractive"
+                dangerouslySetInnerHTML={{
+                  // Sends the first PageView; Meta's script then sends one itself on each client-side URL change
+                  // (and ignores repeated manual PageViews, so don't add a route-change tracker).
+                  __html: `!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${META_PIXEL_ID}');
+fbq('track', 'PageView');`,
+                }}
+              />
+              <noscript
+                dangerouslySetInnerHTML={{
+                  __html: `<img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1" />`,
+                }}
+              />
+            </>
+          )}
           <Navbar />
         </HideOnAdmin>
         <main className="flex-grow">
