@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { products } from "@/lib/products";
 import { INSTAPAY_HANDLE, SHIPPING_FEE } from "@/lib/config";
+import { markConverted } from "@/lib/abandonedCheckouts";
 
 // Initialize Supabase client with no-cache fetch
 const supabaseUrl = process.env.SUPABASE_URL || "";
@@ -398,6 +399,9 @@ export async function POST(request: NextRequest) {
         console.error("Failed to send customer confirmation email:", customerEmailErr);
       }
     }
+
+    // Runs after the response is sent, so it cannot slow down or fail the order.
+    after(() => markConverted(phone));
 
     return NextResponse.json({
       success: true,

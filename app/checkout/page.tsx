@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { products } from "@/lib/products";
 import Image from "next/image";
@@ -11,6 +11,7 @@ import InstaPayDetails from "@/components/InstaPayDetails";
 import ReturnsModal from "@/components/ReturnsModal";
 import { SHIPPING_FEE } from "@/lib/config";
 import { trackInitiateCheckout, trackPurchase } from "@/lib/meta";
+import { normalizeEgyptianMobile } from "@/lib/phone";
 
 function CheckoutForm() {
   const searchParams = useSearchParams();
@@ -65,6 +66,35 @@ function CheckoutForm() {
   useEffect(() => {
     if (isSuccess && paymentMethod === "INSTAPAY") window.scrollTo(0, 0);
   }, [isSuccess, paymentMethod]);
+
+  // Save the lead 1.5s after the customer stops typing. Fire and forget: checkout never waits for it
+  // and never sees its errors. Submitting cancels a pending save; a failed order starts it again.
+  const lastSavedLead = useRef("");
+  const leadPhone = normalizeEgyptianMobile(formData.phone);
+  const leadProductId = product?.id;
+  useEffect(() => {
+    if (!leadPhone || !leadProductId || isSubmitting || isSuccess) return;
+    const lead = JSON.stringify({
+      phone: leadPhone,
+      name: formData.name.trim(),
+      city: formData.city.trim(),
+      productId: leadProductId,
+      size,
+      color: colorName,
+    });
+    if (lead === lastSavedLead.current) return;
+
+    const timer = setTimeout(() => {
+      lastSavedLead.current = lead;
+      fetch("/api/abandoned-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: lead,
+        keepalive: true,
+      }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [leadPhone, leadProductId, formData.name, formData.city, size, colorName, isSubmitting, isSuccess]);
 
   if (!product) {
     return (
@@ -200,6 +230,7 @@ function CheckoutForm() {
                 <div>
                   <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
                   <input required type="tel" id="phone" name="phone" value={formData.phone} onChange={handleInputChange} className="w-full border border-gray-200 rounded-lg py-3 px-4 focus:outline-none focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green transition-all" />
+                  <p className="mt-1 text-xs text-gray-500">We&apos;ll contact you about your order.</p>
                 </div>
                 <div>
                   <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-1">City</label>
