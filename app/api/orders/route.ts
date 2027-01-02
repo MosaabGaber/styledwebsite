@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { products } from "@/lib/products";
 import { INSTAPAY_HANDLE, SHIPPING_FEE } from "@/lib/config";
 import { markConverted } from "@/lib/abandonedCheckouts";
+import { releaseStock, reserveStock } from "@/lib/stock";
 
 // Initialize Supabase client with no-cache fetch
 const supabaseUrl = process.env.SUPABASE_URL || "";
@@ -18,6 +19,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request: NextRequest) {
+  let undoReservation: (() => Promise<unknown>) | null = null;
   try {
     const {
       name,
@@ -53,31 +55,37 @@ export async function POST(request: NextRequest) {
     const shippingFee = SHIPPING_FEE;
     const totalPrice = itemPrice + shippingFee;
 
-    // Stock check before creating any shipment: reject a size whose inventory row is at 0.
-    // Sizes without an inventory row are not tracked and stay orderable.
+    // Take the pair out of stock before creating any shipment, so the last one is sold only once.
+    // Accessories keep their stock under size 0. Those without an inventory row are not tracked and stay orderable.
     const stockProductId = bodyProductId || matchedProduct?.id;
     const stockSize = isAccessory ? 0 : Number(orderSize);
-    if (stockProductId && Number.isInteger(stockSize)) {
-      const { data: stockRow, error: stockError } = await supabase
-        .from("inventory")
-        .select("stock")
-        .eq("product_id", stockProductId)
-        .eq("size", stockSize)
-        .maybeSingle();
+    const reservation =
+      stockProductId && Number.isInteger(stockSize)
+        ? await reserveStock(supabase, stockProductId, stockSize)
+        : "no-record";
 
-      if (stockError) {
-        console.error("Stock check failed, continuing with order:", stockError);
-      } else if (stockRow && stockRow.stock <= 0) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: isAccessory
-              ? "Sorry, this item just sold out."
-              : `Sorry, size ${orderSize} just sold out. Please pick another size.`,
-          },
-          { status: 409 }
-        );
-      }
+    if (reservation === "error") {
+      return NextResponse.json(
+        { success: false, message: "We couldn't check stock just now. Please try again in a moment." },
+        { status: 503 }
+      );
+    }
+    const isUntrackedAccessory = reservation === "no-record" && matchedProduct?.category === "accessories";
+    if (reservation !== "reserved" && !isUntrackedAccessory) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: isAccessory
+            ? "Sorry, this item just sold out."
+            : reservation === "sold-out"
+              ? `Sorry, size ${orderSize} just sold out. Please pick another size.`
+              : `Sorry, size ${orderSize} is not available. Please pick another size.`,
+        },
+        { status: 409 }
+      );
+    }
+    if (reservation === "reserved") {
+      undoReservation = () => releaseStock(supabase, stockProductId, stockSize);
     }
 
     let bostaTrackingNumber: string | null = null;
@@ -166,44 +174,6 @@ export async function POST(request: NextRequest) {
         supabaseErrorOccurred = true;
       } else {
         console.log("Successfully inserted order into Supabase.");
-
-        // Automatically decrement stock by 1 for product/size combination after order is saved
-        // For accessories, track stock under size 0
-        const targetProductId = bodyProductId || matchedProduct?.id;
-        if (targetProductId && orderSize) {
-          const numSize = isAccessory ? 0 : Number(orderSize);
-          try {
-            // Attempt atomic RPC call first
-            const { error: rpcError } = await supabase.rpc("decrement_stock", {
-              p_product_id: targetProductId,
-              p_size: numSize,
-            });
-
-            if (rpcError) {
-              // Fallback to direct query & update if RPC function does not exist
-              const { data: inventoryItem } = await supabase
-                .from("inventory")
-                .select("stock")
-                .eq("product_id", targetProductId)
-                .eq("size", numSize)
-                .maybeSingle();
-
-              if (inventoryItem) {
-                const updatedStock = Math.max(0, inventoryItem.stock - 1);
-                await supabase
-                  .from("inventory")
-                  .update({ stock: updatedStock })
-                  .eq("product_id", targetProductId)
-                  .eq("size", numSize);
-                console.log(`Decremented stock for ${targetProductId} size ${numSize} to ${updatedStock}`);
-              }
-            } else {
-              console.log(`Successfully decremented stock via RPC for ${targetProductId} size ${numSize}`);
-            }
-          } catch (stockErr) {
-            console.error("Error decrementing inventory stock:", stockErr);
-          }
-        }
       }
     } catch (supabaseErr) {
       console.error("Failed to store order in Supabase:", supabaseErr);
@@ -410,6 +380,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error("Error processing order in API route:", error);
+    await undoReservation?.();
     return NextResponse.json(
       { success: false, message: error.message || "Internal Server Error" },
       { status: 500 }
