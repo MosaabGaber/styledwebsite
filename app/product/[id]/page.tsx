@@ -10,6 +10,7 @@ import ProductGallery from "@/components/ProductGallery";
 import ReturnsModal from "@/components/ReturnsModal";
 import { getSupabaseClient, supabase } from "@/lib/supabaseClient";
 import { SHIPPING_FEE } from "@/lib/config";
+import { formatPrice } from "@/lib/formatPrice";
 import { trackAddToCart, trackViewContent } from "@/lib/meta";
 
 // Swatches too light for a white check mark
@@ -234,9 +235,9 @@ export default function ProductPage() {
             <h1 className="font-display font-black text-xl leading-tight lg:text-4xl lg:leading-10 text-gray-900 mb-1 lg:mb-2">{product.name}</h1>
             <p className="text-lg lg:text-2xl font-medium text-gray-900 mb-3 lg:mb-6">
               {product.originalPrice && (
-                <span className="text-gray-400 line-through mr-3">{product.originalPrice.toLocaleString()}</span>
+                <span className="text-gray-400 line-through mr-3">{formatPrice(product.originalPrice)}</span>
               )}
-              {product.price.toLocaleString()} EGP
+              {formatPrice(product.price)} EGP
             </p>
             
             {/* Color variants: each swatch links to that color's page */}

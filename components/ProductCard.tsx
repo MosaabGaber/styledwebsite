@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Product } from "@/lib/products";
+import { formatPrice } from "@/lib/formatPrice";
 
 interface ProductCardProps {
   product: Product;
@@ -57,9 +58,9 @@ export default function ProductCard({ product, isSoldOut }: ProductCardProps) {
         </div>
         <p className="font-medium text-gray-900 text-right whitespace-nowrap">
           {product.originalPrice && (
-            <span className="text-gray-400 line-through mr-2">{product.originalPrice.toLocaleString()}</span>
+            <span className="text-gray-400 line-through mr-2">{formatPrice(product.originalPrice)}</span>
           )}
-          {product.price.toLocaleString()} EGP
+          {formatPrice(product.price)} EGP
         </p>
       </div>
     </Link>

@@ -10,6 +10,7 @@ import Link from "next/link";
 import InstaPayDetails from "@/components/InstaPayDetails";
 import ReturnsModal from "@/components/ReturnsModal";
 import { SHIPPING_FEE } from "@/lib/config";
+import { formatPrice } from "@/lib/formatPrice";
 import { trackInitiateCheckout, trackPurchase } from "@/lib/meta";
 import { normalizeEgyptianMobile } from "@/lib/phone";
 
@@ -62,10 +63,10 @@ function CheckoutForm() {
   }, [product]);
 
   // The success page is much shorter than the form, so phones would otherwise land on the footer
-  // and miss the InstaPay handle and total.
+  // and miss the confirmation (and the InstaPay handle and total).
   useEffect(() => {
-    if (isSuccess && paymentMethod === "INSTAPAY") window.scrollTo(0, 0);
-  }, [isSuccess, paymentMethod]);
+    if (isSuccess) window.scrollTo(0, 0);
+  }, [isSuccess]);
 
   // Save the lead 1.5s after the customer stops typing. Fire and forget: checkout never waits for it
   // and never sees its errors. Submitting cancels a pending save; a failed order starts it again.
@@ -132,6 +133,7 @@ function CheckoutForm() {
           color: colorName,
           price: orderTotal,
           paymentMethod: paymentMethod,
+          instapayRef: paymentMethod === "INSTAPAY" ? formData.instapayRef : undefined,
         }),
       });
 
@@ -318,25 +320,25 @@ function CheckoutForm() {
               <div className="flex-1 flex flex-col justify-center">
                 <h4 className="font-bold text-gray-900">{product.name}</h4>
                 <p className="text-sm text-gray-500 mb-1">Color: {colorName} | Size: {size}</p>
-                <p className="font-medium text-gray-900">{product.price.toLocaleString()} EGP</p>
+                <p className="font-medium text-gray-900">{formatPrice(product.price)} EGP</p>
               </div>
             </div>
 
             <div className="space-y-3 text-sm mb-6">
               <div className="flex justify-between text-gray-600">
                 <span>Product price</span>
-                <span>{product.price.toLocaleString()} EGP</span>
+                <span>{formatPrice(product.price)} EGP</span>
               </div>
               <div className="flex justify-between text-gray-600">
                 <span>Shipping</span>
-                <span>{SHIPPING_FEE.toLocaleString()} EGP</span>
+                <span>{formatPrice(SHIPPING_FEE)} EGP</span>
               </div>
             </div>
 
             <div className="flex justify-between items-center border-t border-gray-200 pt-6 mb-8">
               <span className="font-bold text-lg text-gray-900">Total</span>
               <span className="font-bold text-2xl text-gray-900">
-                {(product.price + SHIPPING_FEE).toLocaleString()} EGP
+                {formatPrice(product.price + SHIPPING_FEE)} EGP
               </span>
             </div>
 

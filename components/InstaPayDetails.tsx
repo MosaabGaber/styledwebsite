@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { INSTAPAY_HANDLE } from "@/lib/config";
+import { formatPrice } from "@/lib/formatPrice";
 
 async function copyText(text: string) {
   try {
@@ -55,7 +56,7 @@ export default function InstaPayDetails({ total }: { total: number }) {
       </div>
       <div className="flex-shrink-0">
         <span className="block text-sm text-gray-500 mb-1">Total to transfer</span>
-        <strong className="text-gray-900 text-lg">{total.toLocaleString()} EGP</strong>
+        <strong className="text-gray-900 text-lg">{formatPrice(total)} EGP</strong>
       </div>
     </div>
   );

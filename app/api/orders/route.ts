@@ -18,6 +18,9 @@ const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
 // Initialize Resend client
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
 export async function POST(request: NextRequest) {
   let undoReservation: (() => Promise<unknown>) | null = null;
   try {
@@ -33,7 +36,10 @@ export async function POST(request: NextRequest) {
       color,
       price,
       paymentMethod,
+      instapayRef,
     } = await request.json();
+    const transferReference =
+      typeof instapayRef === "string" ? instapayRef.trim().slice(0, 200) : "";
 
     // Match product to check category and price
     const matchedProduct = products.find(
@@ -196,6 +202,7 @@ export async function POST(request: NextRequest) {
               <strong style="font-size: 16px;">Payment method: InstaPay</strong><br/>
               Handle: <strong>${INSTAPAY_HANDLE}</strong><br/>
               Total to receive: <strong>${totalPrice.toLocaleString()} EGP</strong><br/>
+              Reference / sender name: <strong>${escapeHtml(transferReference) || "Not given"}</strong><br/>
               Check that the transfer arrived before shipping. The courier collects 0 EGP.
             </div>
             `
