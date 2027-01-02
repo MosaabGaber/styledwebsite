@@ -95,11 +95,11 @@ export default function ProductGallery({
           <div 
             ref={scrollContainerRef}
             onScroll={handleScroll}
-            className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar rounded-2xl bg-neutral-50 border border-gray-100"
+            className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar rounded-2xl bg-white border border-gray-100"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {images.map((img, idx) => (
-              <div key={idx} className="w-full flex-shrink-0 snap-center aspect-[4/5] relative">
+              <div key={idx} className="w-full flex-shrink-0 snap-center product-gallery-height relative">
                 <Image 
                   src={img} 
                   alt={`${name} view ${idx + 1}`} 
@@ -111,6 +111,13 @@ export default function ProductGallery({
               </div>
             ))}
           </div>
+          {images.length > 1 && (
+            <div aria-hidden="true" className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
+              {images.map((img, idx) => (
+                <span key={img} className={`w-1.5 h-1.5 rounded-full ${activeIndex === idx ? "bg-brand-green" : "bg-gray-300"}`} />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Desktop Main Display Image (hidden on mobile) */}
@@ -127,9 +134,9 @@ export default function ProductGallery({
         </div>
       </div>
 
-      {/* Horizontal Thumbnail Strip (Below the main image, for both mobile & desktop) */}
+      {/* Horizontal Thumbnail Strip (phones swipe and see dots instead) */}
       {images.length > 1 && (
-        <div className="w-full">
+        <div className="hidden md:block w-full">
           <div className="flex gap-3 overflow-x-auto py-2 px-1 hide-scrollbar flex-nowrap justify-start md:justify-center">
             {images.map((img, idx) => (
               <button

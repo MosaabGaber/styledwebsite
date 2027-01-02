@@ -31,3 +31,9 @@ body {
     display: none; /* Chrome, Safari and Opera */
   }
 }
+
+/* Phone product photo: takes the screen height left over by the navbar, title, sizes and Buy Now. */
+@utility product-gallery-height {
+  height: clamp(160px, calc(100vh - 518px), 110vw);
+  height: clamp(160px, calc(100svh - 518px), 110vw);
+}

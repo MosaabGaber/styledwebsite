@@ -15,6 +15,9 @@ import { trackAddToCart, trackViewContent } from "@/lib/meta";
 // Swatches too light for a white check mark
 const LIGHT_SWATCHES = ["#ffffff", "#f0fdf4", "#f4c2cb"];
 
+// Show how many pairs are left from this number down
+const LOW_STOCK_MAX = 3;
+
 export default function ProductPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -112,20 +115,25 @@ export default function ProductPage() {
   const sizes =
     product.sizesFromInventory && inventorySizes.length > 0 ? inventorySizes : product.sizes;
 
+  // Once stock has loaded, a size with no inventory row counts as sold out, as in the orders API.
+  const isSizeSoldOut = (size: number) => hasFetchedStock && !(stockMap[size] > 0);
+
   // Stock check: accessories track stock under size 0
   const isAllSizesOutOfStock = isAccessory
     ? hasFetchedStock && stockMap[0] !== undefined && stockMap[0] <= 0
     : hasFetchedStock &&
       sizes.length > 0 &&
-      sizes.every((size) => stockMap[size] !== undefined && stockMap[size] <= 0);
+      sizes.every(isSizeSoldOut);
 
   const isProductSoldOut = Boolean(product.soldOut) || isAllSizesOutOfStock;
 
   const isSelectedSizeOutOfStock =
     !isAccessory &&
     selectedSize !== null &&
-    stockMap[selectedSize] !== undefined &&
-    stockMap[selectedSize] <= 0;
+    isSizeSoldOut(selectedSize);
+
+  const pairsLeft = !isAccessory && selectedSize !== null ? stockMap[selectedSize] : undefined;
+  const isLowStock = pairsLeft !== undefined && pairsLeft > 0 && pairsLeft <= LOW_STOCK_MAX;
 
   const isBuyDisabled =
     isProductSoldOut ||
@@ -188,14 +196,14 @@ export default function ProductPage() {
   };
 
   return (
-    <div className="bg-white min-h-screen pt-8 pb-24">
+    <div className="bg-white min-h-screen pt-3 lg:pt-8 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="inline-flex items-center text-gray-500 hover:text-brand-green mb-8 transition-colors">
+        <Link href="/" className="inline-flex items-center text-gray-500 hover:text-brand-green mb-3 lg:mb-8 text-sm lg:text-base transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Home
         </Link>
         
-        <div className="flex flex-col lg:flex-row gap-12 lg:gap-24">
+        <div className="flex flex-col lg:flex-row gap-4 md:gap-12 lg:gap-24">
           {/* Image Gallery */}
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
@@ -223,8 +231,8 @@ export default function ProductPage() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="lg:w-1/2 flex flex-col justify-center"
           >
-            <h1 className="font-display font-black text-4xl text-gray-900 mb-2">{product.name}</h1>
-            <p className="text-2xl font-medium text-gray-900 mb-6">
+            <h1 className="font-display font-black text-xl leading-tight lg:text-4xl lg:leading-10 text-gray-900 mb-1 lg:mb-2">{product.name}</h1>
+            <p className="text-lg lg:text-2xl font-medium text-gray-900 mb-3 lg:mb-6">
               {product.originalPrice && (
                 <span className="text-gray-400 line-through mr-3">{product.originalPrice.toLocaleString()}</span>
               )}
@@ -233,12 +241,12 @@ export default function ProductPage() {
             
             {/* Color variants: each swatch links to that color's page */}
             {hasColorVariants && (
-              <div className="mb-8">
-                <div className="flex justify-between items-center mb-4">
+              <div className="mb-3 lg:mb-8 flex items-center justify-between gap-4 lg:block">
+                <div className="flex gap-2 lg:justify-between items-center lg:mb-4">
                   <h3 className="font-bold text-gray-900">Color</h3>
                   <span className="text-sm text-gray-500">{product.colors[0].name}</span>
                 </div>
-                <div className="flex gap-4">
+                <div className="flex gap-3 lg:gap-4">
                   {colorVariants.map((variant) => {
                     const color = variant.colors[0];
                     const isCurrent = variant.id === product.id;
@@ -249,13 +257,13 @@ export default function ProductPage() {
                         href={`/product/${variant.id}`}
                         aria-label={color.name}
                         aria-current={isCurrent ? "page" : undefined}
-                        className={`relative w-12 h-12 rounded-full border-2 transition-all flex items-center justify-center ${
+                        className={`relative w-8 h-8 lg:w-12 lg:h-12 rounded-full border-2 transition-all flex items-center justify-center ${
                           isCurrent ? 'border-brand-green scale-110' : 'border-gray-200 hover:border-gray-400'
                         }`}
                         style={{ backgroundColor: color.hex }}
                       >
                         {isCurrent && (
-                          <Check className={`w-5 h-5 ${LIGHT_SWATCHES.includes(color.hex.toLowerCase()) ? 'text-gray-900' : 'text-white'}`} />
+                          <Check className={`w-4 h-4 lg:w-5 lg:h-5 ${LIGHT_SWATCHES.includes(color.hex.toLowerCase()) ? 'text-gray-900' : 'text-white'}`} />
                         )}
                       </Link>
                     );
@@ -264,31 +272,32 @@ export default function ProductPage() {
               </div>
             )}
 
-            <p className="text-gray-600 mb-8 leading-relaxed whitespace-pre-line">
+            {/* Below the buy button on phones, so sizes and Buy Now fit on the first screen */}
+            <p className="order-last mt-6 lg:order-none lg:mt-0 text-gray-600 lg:mb-8 leading-relaxed whitespace-pre-line">
               {product.description}
             </p>
 
             {/* Colors */}
             {!hasColorVariants && (
-              <div className="mb-8">
-                <div className="flex justify-between items-center mb-4">
+              <div className="mb-3 lg:mb-8 flex items-center justify-between gap-4 lg:block">
+                <div className="flex gap-2 lg:justify-between items-center lg:mb-4">
                   <h3 className="font-bold text-gray-900">Color</h3>
                   <span className="text-sm text-gray-500">{selectedColor?.name}</span>
                 </div>
-                <div className="flex gap-4">
+                <div className="flex gap-3 lg:gap-4">
                   {product.colors.map((color, index) => (
                     <button
                       key={color.name}
                       disabled={isProductSoldOut}
                       onClick={() => handleColorChange(color, index)}
-                      className={`relative w-12 h-12 rounded-full border-2 transition-all flex items-center justify-center ${
+                      className={`relative w-8 h-8 lg:w-12 lg:h-12 rounded-full border-2 transition-all flex items-center justify-center ${
                         selectedColor?.name === color.name ? 'border-brand-green scale-110' : 'border-gray-200'
                       } ${isProductSoldOut ? 'opacity-50 cursor-not-allowed' : ''}`}
                       style={{ backgroundColor: color.hex }}
                       aria-label={`Select ${color.name}`}
                     >
                       {selectedColor?.name === color.name && (
-                        <Check className={`w-5 h-5 ${LIGHT_SWATCHES.includes(color.hex.toLowerCase()) ? 'text-gray-900' : 'text-white'}`} />
+                        <Check className={`w-4 h-4 lg:w-5 lg:h-5 ${LIGHT_SWATCHES.includes(color.hex.toLowerCase()) ? 'text-gray-900' : 'text-white'}`} />
                       )}
                     </button>
                   ))}
@@ -298,8 +307,8 @@ export default function ProductPage() {
 
             {/* Sizes / One size fits all */}
             {isAccessory ? (
-              <div className="mb-10">
-                <div className="flex justify-between items-center mb-4">
+              <div className="mb-4 lg:mb-10">
+                <div className="flex justify-between items-center mb-2 lg:mb-4">
                   <h3 className="font-bold text-gray-900">Size</h3>
                 </div>
                 <div className="inline-flex items-center px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 font-medium text-sm">
@@ -307,14 +316,14 @@ export default function ProductPage() {
                 </div>
               </div>
             ) : (
-              <div className="mb-10">
-                <div className="flex justify-between items-center mb-4">
+              <div className="mb-2 lg:mb-10">
+                <div className="flex justify-between items-center mb-2 lg:mb-4">
                   <h3 className="font-bold text-gray-900">Size (EU)</h3>
                   <Link href="#" className="text-sm text-brand-green hover:underline">Size Guide</Link>
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+                <div className="grid grid-cols-5 gap-2 lg:gap-3">
                   {sizes.map((size) => {
-                    const isSizeOutOfStock = isProductSoldOut || (stockMap[size] !== undefined && stockMap[size] <= 0);
+                    const isSizeOutOfStock = isProductSoldOut || isSizeSoldOut(size);
                     const isSelected = selectedSize === size;
 
                     return (
@@ -323,7 +332,7 @@ export default function ProductPage() {
                         disabled={isSizeOutOfStock}
                         onClick={() => !isSizeOutOfStock && setSelectedSize(size)}
                         title={isSizeOutOfStock ? "Out of stock" : `Size ${size}`}
-                        className={`relative py-3 rounded-xl border font-medium transition-all ${
+                        className={`relative py-2.5 lg:py-3 rounded-xl border font-medium transition-all ${
                           isSizeOutOfStock
                             ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed line-through opacity-60'
                             : isSelected 
@@ -336,13 +345,17 @@ export default function ProductPage() {
                     );
                   })}
                 </div>
+                {/* Fixed height, so the buy button does not move when the label appears */}
+                <p aria-live="polite" className="h-5 mt-2 text-sm leading-5 font-semibold text-amber-700">
+                  {isLowStock && (pairsLeft === 1 ? "Only 1 left" : `Only ${pairsLeft} left in this size`)}
+                </p>
               </div>
             )}
 
             {isProductSoldOut ? (
               <button 
                 disabled
-                className="w-full bg-gray-200 text-gray-400 py-5 rounded-full font-bold text-lg cursor-not-allowed mb-4"
+                className="w-full bg-gray-200 text-gray-400 py-3 lg:py-5 rounded-full font-bold text-lg cursor-not-allowed mb-4"
               >
                 Sold Out
               </button>
@@ -350,7 +363,7 @@ export default function ProductPage() {
               <button 
                 disabled={isBuyDisabled}
                 onClick={handleBuyNow}
-                className={`w-full py-5 rounded-full font-bold text-lg transition-transform transform mb-4 ${
+                className={`w-full py-3 lg:py-5 rounded-full font-bold text-lg transition-transform transform mb-4 ${
                   isBuyDisabled
                     ? "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
                     : "bg-brand-green hover:bg-brand-green-hover text-white hover:scale-[1.02] shadow-lg"
