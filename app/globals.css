@@ -7,21 +7,15 @@
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Light on every phone. "only" also opts out of Android Chrome's auto dark mode. */
+html {
+  color-scheme: only light;
+  background: #ffffff;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #ffffff;
+  color: #171717;
 }
 
 @utility hide-scrollbar {
@@ -32,8 +26,29 @@ body {
   }
 }
 
-/* Phone product photo: takes the screen height left over by the navbar, title, sizes and Buy Now. */
+/* Phone product photo: just under half the screen. The buy bar is fixed below it. */
 @utility product-gallery-height {
-  height: clamp(160px, calc(100vh - 518px), 110vw);
-  height: clamp(160px, calc(100svh - 518px), 110vw);
+  height: clamp(200px, 48vh, 110vw);
+  height: clamp(200px, 48svh, 110vw);
+}
+
+@keyframes low-stock-pulse {
+  50% { opacity: 0.2; }
+}
+
+@keyframes product-info-enter {
+  from { opacity: 0; transform: translateX(20px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .low-stock-dot {
+    animation: low-stock-pulse 2.4s ease-in-out infinite;
+  }
+
+  /* Desktop only: on phones a transform here would unpin the fixed buy bar. */
+  @media (min-width: 1024px) {
+    .product-info {
+      animation: product-info-enter 0.5s 0.2s ease-out backwards;
+    }
+  }
 }

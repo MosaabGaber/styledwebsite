@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useCallback, useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import PhotoViewer, { pushPhotoViewerEntry } from "@/components/PhotoViewer";
 
 interface ProductGalleryProps {
   images: string[];
@@ -17,6 +18,7 @@ export default function ProductGallery({
   onActiveIndexChange,
 }: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(activeImageIndex ?? 0);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isScrollingRef = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -84,6 +86,25 @@ export default function ProductGallery({
     };
   }, []);
 
+  const openViewer = (index: number) => {
+    if (index !== activeIndex) {
+      setActiveIndex(index);
+      onActiveIndexChange?.(index);
+    }
+    pushPhotoViewerEntry();
+    setIsViewerOpen(true);
+  };
+
+  const closeViewer = useCallback(
+    (index: number) => {
+      setIsViewerOpen(false);
+      isScrollingRef.current = false;
+      setActiveIndex(index);
+      onActiveIndexChange?.(index);
+    },
+    [onActiveIndexChange]
+  );
+
   if (!images || images.length === 0) return null;
 
   return (
@@ -99,7 +120,13 @@ export default function ProductGallery({
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {images.map((img, idx) => (
-              <div key={idx} className="w-full flex-shrink-0 snap-center product-gallery-height relative">
+              <button
+                key={idx}
+                type="button"
+                onClick={() => openViewer(idx)}
+                aria-label={`Open photo ${idx + 1} full screen`}
+                className="w-full flex-shrink-0 snap-center product-gallery-height relative cursor-zoom-in"
+              >
                 <Image 
                   src={img} 
                   alt={`${name} view ${idx + 1}`} 
@@ -108,7 +135,7 @@ export default function ProductGallery({
                   sizes="100vw"
                   priority={idx === 0}
                 />
-              </div>
+              </button>
             ))}
           </div>
           {images.length > 1 && (
@@ -121,7 +148,12 @@ export default function ProductGallery({
         </div>
 
         {/* Desktop Main Display Image (hidden on mobile) */}
-        <div className="hidden md:block w-full relative aspect-[4/5] bg-neutral-50 rounded-2xl overflow-hidden border border-gray-100">
+        <button
+          type="button"
+          onClick={() => openViewer(activeIndex)}
+          aria-label={`Open photo ${activeIndex + 1} full screen`}
+          className="hidden md:block cursor-zoom-in w-full relative aspect-[4/5] bg-neutral-50 rounded-2xl overflow-hidden border border-gray-100"
+        >
           <Image
             key={activeIndex} // Forces React to unmount and mount a single Image node, preventing any stacking/opacity leaks
             src={images[activeIndex]}
@@ -131,7 +163,7 @@ export default function ProductGallery({
             sizes="(max-width: 1200px) 50vw, 33vw"
             priority
           />
-        </div>
+        </button>
       </div>
 
       {/* Horizontal Thumbnail Strip (phones swipe and see dots instead) */}
@@ -163,6 +195,10 @@ export default function ProductGallery({
             ))}
           </div>
         </div>
+      )}
+
+      {isViewerOpen && (
+        <PhotoViewer images={images} name={name} startIndex={activeIndex} onClose={closeViewer} />
       )}
     </div>
   );

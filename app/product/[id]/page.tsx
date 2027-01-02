@@ -6,11 +6,13 @@ import { notFound, useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Check, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import LowStockLabel from "@/components/LowStockLabel";
 import ProductGallery from "@/components/ProductGallery";
 import ReturnsModal from "@/components/ReturnsModal";
 import { getSupabaseClient, supabase } from "@/lib/supabaseClient";
 import { SHIPPING_FEE } from "@/lib/config";
 import { formatPrice } from "@/lib/formatPrice";
+import { useBottomBarSpace } from "@/lib/useBottomBarSpace";
 import { trackAddToCart, trackViewContent } from "@/lib/meta";
 
 // Swatches too light for a white check mark
@@ -32,6 +34,8 @@ export default function ProductPage() {
   const [isReturnsModalOpen, setIsReturnsModalOpen] = useState(false);
   const [stockMap, setStockMap] = useState<Record<number, number>>({});
   const [hasFetchedStock, setHasFetchedStock] = useState(false);
+
+  const buyBarRef = useBottomBarSpace<HTMLDivElement>();
 
   const productId = product?.id;
 
@@ -133,8 +137,16 @@ export default function ProductPage() {
     selectedSize !== null &&
     isSizeSoldOut(selectedSize);
 
-  const pairsLeft = !isAccessory && selectedSize !== null ? stockMap[selectedSize] : undefined;
-  const isLowStock = pairsLeft !== undefined && pairsLeft > 0 && pairsLeft <= LOW_STOCK_MAX;
+  const isLowStock = (size: number) => stockMap[size] > 0 && stockMap[size] <= LOW_STOCK_MAX;
+  let stockLabel: string | null = null;
+  if (!isAccessory && !isProductSoldOut) {
+    if (selectedSize === null) {
+      if (sizes.some(isLowStock)) stockLabel = "Low stock - hurry!";
+    } else if (isLowStock(selectedSize)) {
+      const pairsLeft = stockMap[selectedSize];
+      stockLabel = pairsLeft === 1 ? "Only 1 left" : `Only ${pairsLeft} left in this size`;
+    }
+  }
 
   const isBuyDisabled =
     isProductSoldOut ||
@@ -197,7 +209,7 @@ export default function ProductPage() {
   };
 
   return (
-    <div className="bg-white min-h-screen pt-3 lg:pt-8 pb-24">
+    <div className="bg-white min-h-screen pt-3 lg:pt-8 pb-10 lg:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link href="/" className="inline-flex items-center text-gray-500 hover:text-brand-green mb-3 lg:mb-8 text-sm lg:text-base transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -226,12 +238,7 @@ export default function ProductPage() {
           </motion.div>
 
           {/* Product Info */}
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="lg:w-1/2 flex flex-col justify-center"
-          >
+          <div className="product-info lg:w-1/2 flex flex-col justify-center">
             <h1 className="font-display font-black text-xl leading-tight lg:text-4xl lg:leading-10 text-gray-900 mb-1 lg:mb-2">{product.name}</h1>
             <p className="text-lg lg:text-2xl font-medium text-gray-900 mb-3 lg:mb-6">
               {product.originalPrice && (
@@ -273,14 +280,13 @@ export default function ProductPage() {
               </div>
             )}
 
-            {/* Below the buy button on phones, so sizes and Buy Now fit on the first screen */}
-            <p className="order-last mt-6 lg:order-none lg:mt-0 text-gray-600 lg:mb-8 leading-relaxed whitespace-pre-line">
+            <p className="text-gray-600 mb-5 lg:mb-8 leading-relaxed whitespace-pre-line">
               {product.description}
             </p>
 
             {/* Colors */}
             {!hasColorVariants && (
-              <div className="mb-3 lg:mb-8 flex items-center justify-between gap-4 lg:block">
+              <div className="mb-5 lg:mb-8 flex items-center justify-between gap-4 lg:block">
                 <div className="flex gap-2 lg:justify-between items-center lg:mb-4">
                   <h3 className="font-bold text-gray-900">Color</h3>
                   <span className="text-sm text-gray-500">{selectedColor?.name}</span>
@@ -306,77 +312,87 @@ export default function ProductPage() {
               </div>
             )}
 
-            {/* Sizes / One size fits all */}
-            {isAccessory ? (
-              <div className="mb-4 lg:mb-10">
-                <div className="flex justify-between items-center mb-2 lg:mb-4">
-                  <h3 className="font-bold text-gray-900">Size</h3>
+            {/* Sizes and Buy Now: a bar fixed to the bottom of the screen on phones, in the page on desktop */}
+            <div
+              ref={buyBarRef}
+              data-buy-bar
+              className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:flex md:items-end md:gap-6 md:px-6 lg:static lg:z-auto lg:block lg:border-0 lg:shadow-none lg:p-0"
+            >
+              {isAccessory ? (
+                <div className="mb-2.5 flex items-center justify-between md:mb-0 md:flex-1 lg:block lg:mb-10">
+                  <div className="flex justify-between items-center lg:mb-4">
+                    <h3 className="font-bold text-gray-900">Size</h3>
+                  </div>
+                  <div className="inline-flex items-center px-4 py-1.5 lg:py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 font-medium text-sm">
+                    One size fits all
+                  </div>
                 </div>
-                <div className="inline-flex items-center px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 font-medium text-sm">
-                  One size fits all
-                </div>
-              </div>
-            ) : (
-              <div className="mb-2 lg:mb-10">
-                <div className="flex justify-between items-center mb-2 lg:mb-4">
-                  <h3 className="font-bold text-gray-900">Size (EU)</h3>
-                  <Link href="#" className="text-sm text-brand-green hover:underline">Size Guide</Link>
-                </div>
-                <div className="grid grid-cols-5 gap-2 lg:gap-3">
-                  {sizes.map((size) => {
-                    const isSizeOutOfStock = isProductSoldOut || isSizeSoldOut(size);
-                    const isSelected = selectedSize === size;
+              ) : (
+                <div className="mb-2.5 md:mb-0 md:flex-1 lg:mb-10">
+                  <div className="flex justify-between items-center mb-2 lg:mb-3">
+                    <h3 className="font-bold text-gray-900 text-sm lg:text-base">Size (EU)</h3>
+                    <div className="lg:hidden">
+                      <LowStockLabel text={stockLabel} />
+                    </div>
+                    <Link href="#" className="hidden lg:inline text-sm text-brand-green hover:underline">Size Guide</Link>
+                  </div>
+                  {/* Fixed height, so nothing moves when the label changes */}
+                  <div className="hidden lg:block h-5 mb-3">
+                    <LowStockLabel text={stockLabel} />
+                  </div>
+                  {/* Phones: one row for up to 7 sizes, otherwise rows of 5 */}
+                  <div className={`grid gap-1.5 lg:gap-3 lg:grid-cols-5 ${sizes.length > 7 ? "grid-cols-5" : "grid-cols-7"}`}>
+                    {sizes.map((size) => {
+                      const isSizeOutOfStock = isProductSoldOut || isSizeSoldOut(size);
+                      const isSelected = selectedSize === size;
 
-                    return (
-                      <button
-                        key={size}
-                        disabled={isSizeOutOfStock}
-                        onClick={() => !isSizeOutOfStock && setSelectedSize(size)}
-                        title={isSizeOutOfStock ? "Out of stock" : `Size ${size}`}
-                        className={`relative py-2.5 lg:py-3 rounded-xl border font-medium transition-all ${
-                          isSizeOutOfStock
-                            ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed line-through opacity-60'
-                            : isSelected 
-                              ? 'bg-brand-green border-brand-green text-white' 
-                              : 'bg-white border-gray-200 text-gray-900 hover:border-gray-400'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    );
-                  })}
+                      return (
+                        <button
+                          key={size}
+                          disabled={isSizeOutOfStock}
+                          onClick={() => !isSizeOutOfStock && setSelectedSize(size)}
+                          title={isSizeOutOfStock ? "Out of stock" : `Size ${size}`}
+                          className={`relative h-11 lg:h-auto lg:py-3 rounded-xl border font-medium transition-all ${
+                            isSizeOutOfStock
+                              ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed line-through opacity-60'
+                              : isSelected 
+                                ? 'bg-brand-green border-brand-green text-white' 
+                                : 'bg-white border-gray-200 text-gray-900 hover:border-gray-400'
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                {/* Fixed height, so the buy button does not move when the label appears */}
-                <p aria-live="polite" className="h-5 mt-2 text-sm leading-5 font-semibold text-amber-700">
-                  {isLowStock && (pairsLeft === 1 ? "Only 1 left" : `Only ${pairsLeft} left in this size`)}
-                </p>
-              </div>
-            )}
+              )}
 
-            {isProductSoldOut ? (
-              <button 
-                disabled
-                className="w-full bg-gray-200 text-gray-400 py-3 lg:py-5 rounded-full font-bold text-lg cursor-not-allowed mb-4"
-              >
-                Sold Out
-              </button>
-            ) : (
-              <button 
-                disabled={isBuyDisabled}
-                onClick={handleBuyNow}
-                className={`w-full py-3 lg:py-5 rounded-full font-bold text-lg transition-transform transform mb-4 ${
-                  isBuyDisabled
-                    ? "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
-                    : "bg-brand-green hover:bg-brand-green-hover text-white hover:scale-[1.02] shadow-lg"
-                }`}
-              >
-                {!isAccessory && selectedSize === null
-                  ? "Select a Size"
-                  : !isAccessory && isSelectedSizeOutOfStock
-                  ? "Out of Stock"
-                  : "Buy Now"}
-              </button>
-            )}
+              {isProductSoldOut ? (
+                <button 
+                  disabled
+                  className="w-full md:w-72 lg:w-full bg-gray-200 text-gray-400 py-2.5 lg:py-5 rounded-full font-bold text-lg cursor-not-allowed lg:mb-4"
+                >
+                  Sold Out
+                </button>
+              ) : (
+                <button 
+                  disabled={isBuyDisabled}
+                  onClick={handleBuyNow}
+                  className={`w-full md:w-72 lg:w-full py-2.5 lg:py-5 rounded-full font-bold text-lg transition-transform transform lg:mb-4 ${
+                    isBuyDisabled
+                      ? "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
+                      : "bg-brand-green hover:bg-brand-green-hover text-white hover:scale-[1.02] shadow-lg"
+                  }`}
+                >
+                  {!isAccessory && selectedSize === null
+                    ? "Select a Size"
+                    : !isAccessory && isSelectedSizeOutOfStock
+                    ? "Out of Stock"
+                    : "Buy Now"}
+                </button>
+              )}
+            </div>
 
             <button
               type="button"
@@ -403,7 +419,7 @@ export default function ProductPage() {
               </div>
             </div>
             
-          </motion.div>
+          </div>
         </div>
       </div>
 

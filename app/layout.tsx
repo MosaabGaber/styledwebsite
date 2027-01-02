@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -26,6 +26,8 @@ export const metadata: Metadata = {
     apple: "/favicon.png",
   },
 };
+
+export const viewport: Viewport = { colorScheme: "light" };
 
 export default function RootLayout({
   children,
